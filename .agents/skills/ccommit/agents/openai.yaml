@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ccommit"
+  short_description: "Generate and create a safe Conventional Commit"
+  default_prompt: "Review the current worktree changes, select only files related to the user’s request, then generate an English Conventional Commit message and commit them."

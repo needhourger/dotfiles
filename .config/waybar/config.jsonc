@@ -22,23 +22,19 @@
     "network",
     "pulseaudio",
     "tray",
+    "custom/powermode",
     "upower",
     "custom/notification"
   ],
   // Modules configuration
   "hyprland/workspaces": {
-    "format": "{id}",
+    "format": "{icon}",
     "activate-only": true,
     "show-special": false,
-    "persistent-workspaces": {
-      "HDMI-A-1": [
-        1
-      ],
-      "eDP-1": [
-        2
-      ]
-    },
-    "format-icons": {}
+    "persistent-workspaces": {},
+    "format-icons": {
+      "10": "0",
+}
   },
   "hyprland/window": {
     "format": "{title}",
@@ -70,15 +66,15 @@
   "tray": {
     "icon-size": 14,
     "spacing": 6,
-    // "icons": {
-    //   "blueman": "bluetooth",
+    "icons": {
+      "blueman": "bluetooth",
     //   "TelegramDesktop": "$HOME/.local/share/icons/hicolor/16x16/apps/telegram.png"
-    // }
+    }
   },
   "clock": {
     "interval": 60,
-    "format": "󰥔 {:%Y-%m-%d %H:%M}",
-    "format-alt": "{:%Y-%m-%d %H:%M:%S}",
+    "format": "󰥔 {:%a %Y-%m-%d %H:%M}",
+    "format-alt": "{:%A %Y-%m-%d %H:%M:%S}",
     // "timezone": "America/New_York",
     "timezones": [
       "Asia/Singapore",
@@ -112,7 +108,7 @@
   },
   "cpu": {
     "interval": 1,
-    "format": "{icon0}{icon1}{icon2}{icon3}{icon4}{icon5}{icon6}{icon7}{icon8}{icon9}{icon10}{icon11}",
+    "format": "{icon0}{icon1}{icon2}{icon3}{icon4}{icon5}{icon6}{icon7}{icon8}{icon9}{icon10}{icon11}{icon12}{icon13}{icon14}{icon15}",
     "format-icons": [
       "<span color='#69ff94'>▁</span>", // green
       "<span color='#2aa9ff'>▂</span>", // blue
@@ -167,8 +163,8 @@
       "warning": 30,
       "critical": 15
     },
-    "format": "{capacity}%",
-    "format-full": "{capacity}%",
+    "format": "{icon}{capacity}%",
+    "format-full": "{icon}{capacity}%",
     "format-charging": "{capacity}% 󰃨",
     "format-plugged": "{capacity}% ",
     "format-alt": "{time} {icon}",
@@ -190,7 +186,7 @@
     "tooltip-format": "{icon} {essid}({signaldBm}dBm {signalStrength}%) {frequency}GHz\n{ifname} via {gwaddr}\nIPv4: {ipaddr}/{cidr}\nNetmask: {netmask}\nUP: {bandwidthUpBytes} DO: {bandwidthDownBytes}\nTotal: {bandwidthTotalBytes}",
     "format-linked": "",
     "format-disconnected": "󰌙",
-    "format-alt": "{ifname}: {ipaddr}/{cidr}",
+    // "format-alt": "{ifname}: {ipaddr}/{cidr}",
     "format-icons": [
       "󰢿",
       "󰢼",
@@ -226,7 +222,7 @@
     "tooltip": true,
     "tooltip-padding": 1,
     "format":"{percentage}",
-    "format-alt": "{percentage}% {time}",
+    "format-alt": "{percentage} {time}",
     "show-icon": true
   },
   "custom/notification": {
@@ -248,5 +244,30 @@
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw",
     "escape": true
+  },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Power profile: {profile}nCPU driver: {cpu_driver}nPlatform driver: {platform_driver}",
+    "tooltip": true,
+    "format-icons": {
+      "default": "",
+      "performance": "",
+      "balanced": "",
+      "power-saver": ""
+    }
+  },
+  "custom/powermode": {
+    "return-type": "json",
+    "format": "{icon}",
+    "tooltip": true,
+    "tooltip-format": "Power profile: {alt}",
+    "interval": 3,
+    "exec": "$HOME/.config/waybar/platform-profile.sh",
+    "format-icons": {
+      "unknown": "unknown",
+      "performance": "",
+      "balanced": "",
+      "low-power": ""
+    }
   }
 }

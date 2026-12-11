@@ -1,0 +1,36 @@
+# [als.time]
+# levels = { 0 = 0, 7 = 10, 9 = 40, 12 = 70, 16 = 50, 19 = 10, 21 = 0 }
+[als.iio]
+path = "/sys/bus/iio/devices"
+
+[[output.backlight]]
+name = "eDP-1"
+path = "/sys/class/backlight/intel_backlight"
+capturer = "none"
+
+[[output.ddcutil]]
+name = "DP-1"
+capturer = "none"
+gamma = true
+
+# Fixed ambient-light curve for the external monitor (ALS in lux).
+# Screen content is ignored. These are relative reductions, NOT a hard cap.
+# [output.ddcutil.predictor.manual]
+# points = [
+#     { als = 0,    luma = 0, reduction = 30 },
+#     { als = 100,  luma = 0, reduction = 15 },
+#     { als = 1000, luma = 0, reduction = 0 },
+# ]
+
+[idle]
+enabled = true
+timeout = 600
+brightness = 60
+
+[idle.ac]
+enabled = false
+
+[idle.battery]
+enabled = true
+timeout = 600
+brightness = 60

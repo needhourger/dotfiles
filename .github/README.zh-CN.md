@@ -72,7 +72,7 @@
 - **Plugins：** ~~还没研究过有什么插件, 不知道有什么值得推荐~~
 
 ### AI Agent
-- **共享全局规则：** `~/.config/agents/AGENTS.md` 是唯一源文件，用软链接同步给所有AI工具:
+- **共享全局规则：** `~/.agents/AGENTS.md` 是唯一源文件，用软链接同步给所有AI工具:
   - `~/.claude/CLAUDE.md`（Claude Code）
   - `~/.codex/AGENTS.md`（Codex）
   - `~/.gemini/GEMINI.md`（Gemini / Antigravity）

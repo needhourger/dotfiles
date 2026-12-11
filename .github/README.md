@@ -74,7 +74,7 @@ Tracked via `~/.config/yazi/package.toml` and `theme.toml`:
 - **Plugins:** ~~haven't really explored Yazi plugins yet—open to recommendations~~
 
 ### AI Agent
-- **Shared Instructions:** `~/.config/agents/AGENTS.md` is the single source of truth, symlinked across all AI tools:
+- **Shared Instructions:** `~/.agents/AGENTS.md` is the single source of truth, symlinked across all AI tools:
   - `~/.claude/CLAUDE.md` (Claude Code)
   - `~/.codex/AGENTS.md` (Codex)
   - `~/.gemini/GEMINI.md` (Gemini / Antigravity)

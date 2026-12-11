@@ -1,0 +1,1 @@
+/home/yuuki/.config/agents/AGENTS.md

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity 代码审查"
+  short_description: "用 agy 直接审查 Git 差异，由当前助手核实并按优先级报告发现"
+  default_prompt: "用 $antigravity-review 审查当前未提交的改动，复核 agy 的发现后按 review-agent 格式报告。"

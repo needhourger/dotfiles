@@ -1,0 +1,8 @@
+# Hyprland-specific environment variables (loaded by uwsm after ~/.config/uwsm/env)
+
+# Hyprcursor
+export HYPRCURSOR_THEME=breeze_cursors
+export HYPRCURSOR_SIZE=28
+
+# Disable Qt Wayland client-side decorations under tiling compositor
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1

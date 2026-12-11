@@ -106,13 +106,115 @@ function trim() {
     echo ${cropped}
 }
 
+function get_monitor_for_region() {
+    local geometry="${1}"
+    local xy_str=$(echo "${geometry}" | cut -d' ' -f1)
+    local wh_str=$(echo "${geometry}" | cut -d' ' -f2)
+    local x=$(echo "${xy_str}" | cut -d',' -f1)
+    local y=$(echo "${xy_str}" | cut -d',' -f2)
+    local width=$(echo "${wh_str}" | cut -dx -f1)
+    local height=$(echo "${wh_str}" | cut -dx -f2)
+    local cx=$((x + width / 2))
+    local cy=$((y + height / 2))
+
+    hyprctl monitors -j | jq -c --argjson cx "$cx" --argjson cy "$cy" '
+        first(.[] | select(
+            (.x <= $cx) and (.y <= $cy) and
+            (.x + ((.width / .scale) | round) > $cx) and
+            (.y + ((.height / .scale) | round) > $cy)
+        )) // .[0]
+    '
+}
+
+function capture_region_via_fullscreen() {
+    local geometry="${1}"
+    local dest="${2}"
+
+    if ! command -v magick >/dev/null 2>&1; then
+        1>&2 echo "hyprshot: ImageMagick (magick) is required for region capture. Install: pacman -S imagemagick"
+        exit 1
+    fi
+
+    local xy_str=$(echo "${geometry}" | cut -d' ' -f1)
+    local wh_str=$(echo "${geometry}" | cut -d' ' -f2)
+    local x=$(echo "${xy_str}" | cut -d',' -f1)
+    local y=$(echo "${xy_str}" | cut -d',' -f2)
+    local width=$(echo "${wh_str}" | cut -dx -f1)
+    local height=$(echo "${wh_str}" | cut -dx -f2)
+
+    local mon_json
+    mon_json=$(get_monitor_for_region "${geometry}")
+    Print "Target monitor: %s\n" "${mon_json}"
+
+    local mon_name mx my scale mon_w mon_h mon_lw mon_lh
+    mon_name=$(echo "$mon_json" | jq -r '.name')
+    mx=$(echo "$mon_json" | jq -r '.x')
+    my=$(echo "$mon_json" | jq -r '.y')
+    scale=$(echo "$mon_json" | jq -r '.scale')
+    mon_w=$(echo "$mon_json" | jq -r '.width')
+    mon_h=$(echo "$mon_json" | jq -r '.height')
+    mon_lw=$(echo "$mon_json" | jq -r '(.width / .scale) | round')
+    mon_lh=$(echo "$mon_json" | jq -r '(.height / .scale) | round')
+
+    local crop
+    crop=$(jq -rn \
+        --argjson x "$x" --argjson y "$y" \
+        --argjson w "$width" --argjson h "$height" \
+        --argjson mx "$mx" --argjson my "$my" \
+        --argjson scale "$scale" \
+        --argjson mon_w "$mon_w" --argjson mon_h "$mon_h" \
+        --argjson mon_lw "$mon_lw" --argjson mon_lh "$mon_lh" '
+        ([ $x, $mx ] | max) as $rx |
+        ([ $y, $my ] | max) as $ry |
+        ([ $x + $w, $mx + $mon_lw ] | min) as $r_right |
+        ([ $y + $h, $my + $mon_lh ] | min) as $r_bottom |
+        ([ $r_right - $rx, 1 ] | max) as $rw |
+        ([ $r_bottom - $ry, 1 ] | max) as $rh |
+        ((($rx - $mx) * $scale) | round) as $px |
+        ((($ry - $my) * $scale) | round) as $py |
+        (($rw * $scale) | round) as $pw |
+        (($rh * $scale) | round) as $ph |
+        ([ $px, 0 ] | max) as $px2 |
+        ([ $py, 0 ] | max) as $py2 |
+        ([ $pw, $mon_w - $px2 ] | min | [., 1] | max) as $pw2 |
+        ([ $ph, $mon_h - $py2 ] | min | [., 1] | max) as $ph2 |
+        "\($pw2)x\($ph2)+\($px2)+\($py2)"
+    ')
+    Print "Pixel crop: %s\n" "${crop}"
+
+    local tmp_full
+    tmp_full=$(mktemp /tmp/hyprshot_full_XXXXXX.png)
+    grim -o "$mon_name" "$tmp_full"
+    magick "$tmp_full" -crop "$crop" +repage "$dest"
+    rm -f "$tmp_full"
+}
+
+function grab_to_file() {
+    local geometry="${1}"
+    local dest="${2}"
+
+    if [ "$OPTION" = "region" ]; then
+        capture_region_via_fullscreen "${geometry}" "${dest}"
+    else
+        grim -g "${geometry}" "${dest}"
+    fi
+}
+
 function save_geometry() {
     local geometry="${1}"
     local output=""
 
     # 1. 原始输出模式直接放行
     if [ $RAW -eq 1 ]; then
-        grim -g "${geometry}" -
+        if [ "$OPTION" = "region" ]; then
+            local tmp_raw
+            tmp_raw=$(mktemp /tmp/hyprshot_raw_XXXXXX.png)
+            capture_region_via_fullscreen "${geometry}" "$tmp_raw"
+            cat "$tmp_raw"
+            rm -f "$tmp_raw"
+        else
+            grim -g "${geometry}" -
+        fi
         return 0
     fi
 
@@ -120,16 +222,15 @@ function save_geometry() {
     if [ $CLIPBOARD -eq 0 ]; then
         mkdir -p "$SAVEDIR"
         output="$SAVE_FULLPATH"
-        
-        # 先用 grim 截图并保存到目标路径
-        grim -g "${geometry}" "$output"
-        
+
+        grab_to_file "${geometry}" "$output"
+
         # 唤起 satty 进行编辑，输出覆盖原文件
         # 如果 satty 正常退出 (完成编辑)
         if satty --filename "$output" --output-filename "$output"; then
             # 将编辑后的最终图片写入剪贴板
             wl-copy --type image/png < "$output"
-            
+
             [ -z "$COMMAND" ] || {
                 "$COMMAND" "$output"
             }
@@ -143,15 +244,15 @@ function save_geometry() {
     else
         # 创建一个临时文件供 satty 读写
         local tmp_file=$(mktemp /tmp/hyprshot_satty_XXXXXX.png)
-        grim -g "${geometry}" "$tmp_file"
-        
+        grab_to_file "${geometry}" "$tmp_file"
+
         # 唤起 satty 进行编辑
         if satty --filename "$tmp_file" --output-filename "$tmp_file"; then
             # 编辑完成后，写入剪贴板并发送通知
             wl-copy --type image/png < "$tmp_file"
             send_notification $output
         fi
-        
+
         # 无论是否取消，强制清理临时文件，防止爆满 /tmp
         rm -f "$tmp_file"
     fi

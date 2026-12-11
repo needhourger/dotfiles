@@ -1,0 +1,10 @@
+-- Environment variables for Hyprland (uwsm-managed session)
+-- See: https://wiki.hypr.land/Useful-Utilities/Systemd-start/
+--
+-- Under uwsm, session environment variables are managed BEFORE Hyprland starts:
+--   * ~/.config/uwsm/env           -> common graphical session variables (Qt/GTK/IM/cursor/editor/SSH)
+--   * ~/.config/uwsm/env-hyprland  -> Hyprland-specific variables (HYPRCURSOR_*, QT_WAYLAND_DISABLE_WINDOWDECORATION)
+--
+-- Avoid duplicating those here with hl.env(), and do NOT set QT_STYLE_OVERRIDE
+-- when using QT_QPA_PLATFORMTHEME=qt5ct (qt6ct/qt5ct manages the Kvantum style).
+-- Only place variables here if you intentionally need Hyprland-only runtime overrides.

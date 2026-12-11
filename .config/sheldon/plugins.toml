@@ -29,6 +29,12 @@ inline = 'export ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/ohmyzsh"; mkdir 
 [plugins.powerlevel10k]
 github = "romkatv/powerlevel10k"
 
+[plugins.fast-syntax-highlighting]
+github = "zdharma-continuum/fast-syntax-highlighting"
+
+[plugins.zsh-autocomplete]
+github = "marlonrichert/zsh-autocomplete"
+
 # 3. 正确加载 Oh My Zsh 的自带插件 (使用 use 匹配子目录)
 [plugins.omz-plugins]
 github = "ohmyzsh/ohmyzsh"
@@ -46,7 +52,7 @@ use = [
     "plugins/docker/*.plugin.zsh",
     "plugins/docker-compose/*.plugin.zsh",
     "plugins/pip/*.plugin.zsh",
-    "plugins/yarn/*.plugin.zsh",
+    # "plugins/yarn/*.plugin.zsh", # conflict with yazi ya command, commented
     "plugins/z/*.plugin.zsh",
     "plugins/golang/*.plugin.zsh",
     "plugins/shell-proxy/*.plugin.zsh"
@@ -66,23 +72,12 @@ github = "oz/safe-paste"
 github = "wbingli/zsh-wakatime"
 
 # 5. 交互与高亮插件
+[plugins.zsh-history-substring-search]
+github = "zsh-users/zsh-history-substring-search"
+
 [plugins.zsh-autosuggestions]
 github = "zsh-users/zsh-autosuggestions"
 
 [plugins.zsh-completions]
 github = "zsh-users/zsh-completions"
-
-[plugins.zsh-history-substring-search]
-github = "zsh-users/zsh-history-substring-search"
-
-[plugins.fast-syntax-highlighting]
-github = "zdharma-continuum/fast-syntax-highlighting"
-
-[plugins.dracula-syntax-theme]
-github = "dracula/zsh-syntax-highlighting"
-
-[plugins.zsh-autocomplete]
-github = "marlonrichert/zsh-autocomplete"
-
-
 

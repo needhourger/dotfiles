@@ -1,0 +1,9 @@
+[opener]
+image = [
+  { run = 'imv %s', orphan = true, desc = "imv", for = "linux" },
+]
+
+[open]
+prepend_rules = [
+  { mime = "image/*", use = "image" },
+]

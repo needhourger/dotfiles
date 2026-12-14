@@ -205,3 +205,13 @@ hl.window_rule({
     float = true,
     center = true,
 })
+
+-- imv Picture viewer
+hl.window_rule({
+    name = "imv",
+    match = {
+      class = "imv",
+    },
+    float = true,
+    center = true,
+})

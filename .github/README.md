@@ -22,7 +22,7 @@ Managed in-place with a Git bare repository (`~/.dotfiles.git`) and the `gitc` a
   - **Auto-brightness:** `wluma`
   - **Clipboard:** `wl-paste` + `cliphist`
   - **Screenshots:** custom `hyprshot.sh` & `osd.sh` scripts
-  - **Input Method:** `fcitx5` + **Rime** (`rime_ice` / 雾凇拼音 with fuzzy pinyin tweaks)
+  - **Input Method:** `fcitx5` + **Rime** (`rime_ice` / 雾凇拼音 pinned in `default.custom.yaml`, with fuzzy pinyin tweaks and the **Wanxiang** grammar model `wanxiang-lts-zh-hans` for contextual suggestions)
   - **Misc Autostart:** `blueman-applet`, `udiskie`, `gnome-keyring-daemon`, `gcr-ssh-agent`
   - **Wayland Flags:** dedicated `*-flags.conf` files for Chrome, VS Code, Electron, Feishu, and QQ to work properly with Wayland + fcitx5.
 
@@ -65,8 +65,9 @@ Lightweight config in `~/.config/nvim/` with `lazy-lock.json` pinned. Yes, it ru
 - **UI & Workflow:** `nvim-lualine/lualine.nvim`, `ghillb/cybu.nvim` (buffer switcher), `lukas-reineke/indent-blankline.nvim`, `luukvbaal/statuscol.nvim`, `mvllow/modes.nvim`, `wakatime/vim-wakatime`
 
 ### Yazi — managed by `ya pkg`
-Tracked via `~/.config/yazi/package.toml` and `theme.toml`:
+Tracked via `~/.config/yazi/package.toml`, `theme.toml`, and `yazi.toml`:
 - **Flavor:** `yazi-rs/flavors:catppuccin-mocha`
+- **Opener:** `image/*` opens in `imv` (paired with a centered floating window rule in Hyprland's `windows.lua`)
 - **Plugins:** ~~haven't really explored Yazi plugins yet—open to recommendations~~
 
 ### AI Agent
@@ -75,15 +76,20 @@ Tracked via `~/.config/yazi/package.toml` and `theme.toml`:
   - `~/.codex/AGENTS.md` (Codex)
   - `~/.gemini/GEMINI.md` (Gemini / Antigravity)
   - `~/.config/opencode/AGENTS.md` (OpenCode)
-- **Global Custom Skills (`~/.agents/skills/`, 8 skills):**
+- **Global Custom Skills (`~/.agents/skills/`, 10 skills):**
   - `agent-delegate`: delegates research, coding, and review tasks across Claude / Codex / Antigravity CLIs by effort level to save quota and boost quality
   - `antigravity-review`: runs cross-review via Google Antigravity CLI on uncommitted changes, specific commits, or branch diffs
-  - `ccommit`: reviews working tree changes, drafts an English Conventional Commit message, and commits only request-related edits
+  - `ccommit`: reviews working tree changes, drafts an English Conventional Commit message (strictly forbidding AI attribution or `Co-Authored-By` trailers), and commits only request-related edits
   - `claude-chrome-browse`: launches an isolated real Chrome instance with a debug port for inspecting rendered pages, taking screenshots, running JS, or interacting with logged-in sessions
   - `claude-code-review`: runs cross-review via Claude Code on Git working trees, branch diffs, or specific commits
   - `daily-work-report`: aggregates local Git commits and AI coding tool sessions into a concise Chinese daily report
   - `draft-mr-description`: compares the current branch against a base branch and drafts a Chinese MR/PR description
+  - `fix-loop`: end-to-end issue triage and defect fix loop that delegates research, implementation, and clean-context cross-review via `agent-delegate`, gated by four mandatory human checkpoints before per-repo `ccommit` and tracker writeback
+  - `gitc-commit`: dotfiles commit workflow for `~/.dotfiles.git` (`gitc`) that confirms exact tracked and new files with the user before delegating formatting and commit execution to `ccommit`
   - `weekly-work-report`: summarizes commits across repos and cross-project AI sessions into a short Chinese weekly standup report
+- **Lifecycle Hooks & Completion Alerts:**
+  - `~/.gemini/config/hooks.json` registers an Antigravity `Stop` hook pointing to `~/.agents/hooks/notify-on-stop.py`
+  - Guaranteed `notify-send` desktop notifications plus asynchronous custom WAV chimes from `~/.agents/sounds/done/` and `error/` on completion or failure (supports random rotation with multiple files, falls back to system sounds when empty, and skips `USER_CANCELED` turns)
 
 ---
 
@@ -104,6 +110,8 @@ gitc commit -m "feat: ..."   # Commit
 gitc push                    # Push to origin/main
 gitc rm --cached <file>      # Stop tracking a file without deleting it locally
 ```
+
+*(In AI sessions, the `gitc-commit` skill handles this workflow with an explicit file-list confirmation gate.)*
 
 ---
 

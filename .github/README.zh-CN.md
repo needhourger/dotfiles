@@ -22,7 +22,7 @@
   - **自动亮度：** `wluma`
   - **剪贴板历史：** `wl-paste` + `cliphist`
   - **截图与提示：** 自用 `hyprshot.sh`、`osd.sh` 脚本
-  - **输入法：** `fcitx5` + **Rime**（雾凇拼音 `rime_ice`，带自定义模糊音）
+  - **输入法：** `fcitx5` + **Rime**（雾凇拼音 `rime_ice`，`default.custom.yaml` 固定启用方案，带自定义模糊音并接入**万象语法模型** `wanxiang-lts-zh-hans` 参与上下文组句与调频）
   - **杂项自启：** `blueman-applet`、`udiskie`、`gnome-keyring-daemon`、`gcr-ssh-agent`
   - **Wayland Flags：** 给 Chrome、VS Code、Electron、飞书、QQ 各自配了 `*-flags.conf`，适配 Wayland 和 fcitx5。
 
@@ -65,8 +65,9 @@
 - **界面与效率：** `nvim-lualine/lualine.nvim`、`ghillb/cybu.nvim`（buffer 切换弹窗）、`lukas-reineke/indent-blankline.nvim`、`luukvbaal/statuscol.nvim`、`mvllow/modes.nvim`、`wakatime/vim-wakatime`
 
 ### Yazi — 用 `ya pkg` 管主题/插件
-由 `~/.config/yazi/package.toml` 和 `theme.toml` 管理：
+由 `~/.config/yazi/package.toml`、`theme.toml` 和 `yazi.toml` 管理：
 - **Flavor：** `yazi-rs/flavors:catppuccin-mocha`
+- **打开器：** `image/*` 交给 `imv` 打开（配合 Hyprland `windows.lua` 中的居中浮窗规则）
 - **Plugins：** ~~还没研究过有什么插件, 不知道有什么值得推荐~~
 
 ### AI Agent
@@ -75,15 +76,20 @@
   - `~/.codex/AGENTS.md`（Codex）
   - `~/.gemini/GEMINI.md`（Gemini / Antigravity）
   - `~/.config/opencode/AGENTS.md`（OpenCode）
-- **全局自定义 Skills（`~/.agents/skills/`，共 8 个）：**
+- **全局自定义 Skills（`~/.agents/skills/`，共 10 个）：**
   - `agent-delegate`：按任务复杂度调度 Claude / Codex / Antigravity CLI 分工完成调研、编码与审查，省额度提质量
   - `antigravity-review`：调用 Google Antigravity CLI 交叉审查未提交改动、指定提交或分支差异
-  - `ccommit`：审查当前仓库改动，生成英文 Conventional Commit 信息并仅提交与当前需求相关的变更
+  - `ccommit`：审查当前仓库改动，生成英文 Conventional Commit 信息（严禁 AI 署名与 `Co-Authored-By` 尾部）并仅提交与当前需求相关的变更
   - `claude-chrome-browse`：拉起带调试端口的独立真实 Chrome 窗口，用于看渲染、截图、跑 JS 或在需登录页面操作
   - `claude-code-review`：调用 Claude Code 交叉审查 Git 工作树、分支差异或指定提交
   - `daily-work-report`：汇总本地 Git 提交与各 AI 编程工具会话记录，生成简洁的中文工作日报
   - `draft-mr-description`：对比当前分支与基准分支差异，自动起草中文 MR/PR 描述
+  - `fix-loop`：通用问题走查与缺陷修复闭环流程，全程通过 `agent-delegate` 委派调研、编码与干净上下文交叉审查，设四道强制人工门禁，放行后分仓 `ccommit` 并回写追踪状态
+  - `gitc-commit`：本机 `~/.dotfiles.git`（`gitc`）专属提交流程，先与用户确认精确的改动与新增文件清单，再按 `ccommit` 规范格式化并安全提交
   - `weekly-work-report`：汇总各仓库本人提交与跨项目 AI 对话，生成每周晨会用的简短中文周报
+- **生命周期 Hook 与完成提醒：**
+  - `~/.gemini/config/hooks.json` 挂载 Antigravity `Stop` Hook，指向 `~/.agents/hooks/notify-on-stop.py`
+  - 每轮任务正常完成或异常停止时必弹 `notify-send` 桌面通知，并异步播放 `~/.agents/sounds/` 下 `done/` 与 `error/` 的自定义 WAV 音效（支持多文件随机轮播、目录为空时回退系统音效，手动取消自动跳过）
 
 ---
 
@@ -104,6 +110,8 @@ gitc commit -m "feat: ..."   # 提交
 gitc push                    # 推到 origin/main
 gitc rm --cached <file>      # 取消追踪但保留本地文件
 ```
+
+*（在 AI 对话中也可直接调用 `gitc-commit` skill，按清单确认后自动规范提交。）*
 
 ---
 

@@ -19,3 +19,12 @@ patch:
     - derive/ing$/in/              # 前后鼻音不分
     - derive/in$/ing/
 
+  # 加载万象语法模型（不要带 .gram 后缀）
+  grammar/language: wanxiang-lts-zh-hans
+  grammar/collocation_max_length: 5
+  grammar/collocation_min_length: 2
+
+  # 让翻译器调用语法模型参与组句和调频
+  translator/contextual_suggestions: true
+  translator/max_homophones: 7
+  translator/max_homographs: 7

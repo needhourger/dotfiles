@@ -1,2 +1,7 @@
 patch:
+  # 仅使用雾凇拼音的默认全局配置
   __include: rime_ice_suggestion:/
+  # 指定启用的输入方案列表
+  schema_list:
+    - schema: rime_ice
+

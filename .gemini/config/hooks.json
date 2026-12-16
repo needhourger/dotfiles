@@ -1,0 +1,11 @@
+{
+  "notify-on-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "uv run --no-project --offline --quiet \"$HOME/.agents/hooks/notify-on-stop.py\"",
+        "timeout": 10
+      }
+    ]
+  }
+}

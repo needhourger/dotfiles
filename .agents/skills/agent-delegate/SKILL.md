@@ -1,6 +1,6 @@
 ---
 name: agent-delegate
-description: 按 effort 调 claude/codex/agy 调研编码审查省量提质。纯审：claude-code-review/antigravity-review；计划：ent-standard-orchestrator。
+description: 按 effort 调 claude/codex/agy 调研编码审查省量提质。纯审：claude-code-review/antigravity-review。
 ---
 
 # 通用多 Agent 省量高质协作协议（A 调度 B）
@@ -33,13 +33,16 @@ description: 按 effort 调 claude/codex/agy 调研编码审查省量提质。�
   - `agy`（`gemini-4-neon`）：`scout` `medium` / `review` `high` / `write` `high`
 - **常用调用示例**（模板见 [references/brief-templates.md](./references/brief-templates.md)，更多并发与 worktree 示例见 [references/executors.md](./references/executors.md)）：
 
+
+示例中的 `/path/to/home` 代表当前用户的家目录。执行前先确认实际路径，直接把完整的绝对路径写入命令，保留宿主审批前缀匹配。
+
 ```bash
 # 1) 单工单编码实施（自带自测自愈，默认不设硬超时；同仓隔离并行加 --worktree）
-uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
+/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
   --executor codex --mode write --repo /path/to/repo --brief /path/to/wp01-brief.md
 
 # 2) 并发分片（多模块 scout 或多视角 review，按模式自适应 effort，1 次调用输出汇总表；可用 --summary-only 进一步省量）
-uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
+/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
   --executor claude --mode review --repo /path/to/repo --add-dir /path/to/diff-dir \
   --brief /path/to/review-brief.md \
   --shard "contract::契约一致性" --shard "security::安全与权限" --shard "edges::边界与并发"
@@ -47,7 +50,7 @@ uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch
 
 - **安全与沙箱边界**：
   - 严禁传入 `--dangerously-skip-permissions`、`--allow-dangerously-skip-permissions`、`--permission-mode bypassPermissions`、`--dangerously-bypass-approvals-and-sandbox`；写模式禁止 `git commit/push/reset/checkout/switch/restore/clean`。
-  - **宿主沙箱拆分**：仅 `dispatch.py` 命令本身单独申请放行/联网权限；所有本地 `git` 核查、落地、清理与测试拆回默认沙箱，严禁拼接在同一命令链。
+  - **固定前缀与宿主沙箱拆分**：一律直接调用可执行绝对路径 `/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py ...`（脚本已内置 `#!/usr/bin/env -S uv run --no-project`），不要外包 `uv run` / `python3`、不要使用 `$HOME` 变量展开或命令替换，以便命中宿主前缀白名单；仅 `dispatch.py` 命令本身单独申请放行/联网权限，所有本地 `git` 核查、落地、清理与测试拆回默认沙箱，严禁拼接在同一命令链。
   - **写模式 `--add-dir` 权限提示**：写模式传 `--add-dir` 对外部 CLI 实际具备**可读写权限**，`board.md` 只读依赖 Brief 契约约束，主控轻验收时须顺带核查 `board.md` 未被改动。
 
 ## 三、核心编排闭环

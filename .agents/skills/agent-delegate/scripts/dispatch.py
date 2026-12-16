@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --no-project
 """Unified, zero-dependency dispatcher for delegating work to claude / codex / agy CLI.
 
 Supports:

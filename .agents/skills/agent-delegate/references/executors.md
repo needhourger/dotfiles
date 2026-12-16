@@ -18,27 +18,30 @@
 
 ## 二、`dispatch.py` 完整调用示例
 
+
+示例中的 `/path/to/home` 代表当前用户的家目录。执行前先确认实际路径，直接把完整的绝对路径写入命令，保留宿主审批前缀匹配。
+
 ```bash
 # 1) 多模块并发只读调研（按模式自适应 effort，默认不设硬超时，stdout 自动截断保上下文）
-uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
+/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
   --executor agy --mode scout --repo /path/to/repo --brief /path/to/scout-brief.md \
   --shard "auth::梳理 src/auth 鉴权链与测试" \
   --shard "billing::梳理 src/billing 计费入口与依赖" \
   --shard "api::梳理路由注册与公共中间件"
 
 # 2) 单工单编码实施（write 模式默认 xhigh，默认不设硬超时；续跑加 --resume <SESSION_ID>）
-uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
+/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
   --executor codex --mode write --repo /path/to/repo --brief /path/to/wp01-brief.md
 
 # 3) 同仓隔离并行写（--worktree：每个分片独占独立 git worktree 与分支，严禁重叠所有权）
-uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
+/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
   --executor claude --mode write --worktree --repo /path/to/repo --add-dir /path/to/scratch \
   --brief /path/to/shared-wp-brief.md \
   --shard "wp01::Owned: src/auth/**; 实现 token 刷新并跑通 pytest tests/test_auth.py" \
   --shard "wp02::Owned: src/billing/**; 实现配额校验并跑通 pytest tests/test_billing.py"
 
 # 4) 多视角独立审查（review 模式默认 high；如需强超时保护可显式附 --timeout <秒>）
-uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
+/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py \
   --executor claude --mode review --summary-only --repo /path/to/repo --add-dir /path/to/diff-dir \
   --brief /path/to/review-brief.md \
   --shard "contract::契约一致性与向后兼容" \
@@ -50,6 +53,7 @@ uv run --no-project /path/to/home/.agents/skills/agent-delegate/scripts/dispatch
 
 ## 三、`dispatch.py` 关键行为、边界与退出码
 
+- **原地可执行入口与前缀匹配规范**：`dispatch.py` 具备可执行权限并内置 `#!/usr/bin/env -S uv run --no-project`，调用时直接写绝对路径 `/path/to/home/.agents/skills/agent-delegate/scripts/dispatch.py ...`，不外包 `uv run` / `python3`、不使用 `$HOME` 或命令替换；若带引号的 `--shard` 文本导致宿主权限降级为精确匹配，可改用 `--shards-file <path>` 保持命令行纯字面参数。
 - **`--timeout <秒>`（可选，默认 `0` 不限）**：默认不设总时长强杀，等待外部 Agent 正常结束或明确报错退出；仅在显式传入正数时按 POSIX 进程组终止超时子进程并以 **`124`** 退出。
 - **失败 `stderr` 透传**：当外部执行器非零退出或未产出有效正文时，`dispatch.py` 自动从 `stderr.log` 提取过滤噪音后的末行关键错误，直接附在 `error` 字段与汇总表 `Summary / Error` 列，无需先翻日志文件定位。
 - **`--shard` / `--shards-file` 与防膨胀**：

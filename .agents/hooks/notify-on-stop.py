@@ -155,6 +155,23 @@ def summarize_input(text: str, limit: int = 80) -> str:
     return cleaned[: limit - 1] + "…"
 
 
+def is_subagent_payload(payload: dict) -> bool:
+    conv_id = str(payload.get("conversationId") or "").strip()
+    root_id = str(payload.get("rootConversationId") or "").strip()
+    return bool(root_id and conv_id and root_id != conv_id)
+
+
+def is_waiting_for_background(payload: dict, is_error: bool) -> bool:
+    if is_error:
+        return False
+    if "fullyIdle" in payload:
+        return payload.get("fullyIdle") is not True
+    # Proto3 protojson may omit default false values on real AGY payloads.
+    if "hookEventName" in payload or "conversationId" in payload:
+        return True
+    return False
+
+
 def main() -> None:
     raw = sys.stdin.read()
     payload: dict = {}
@@ -170,7 +187,13 @@ def main() -> None:
     if reason == "USER_CANCELED":
         return
 
+    if is_subagent_payload(payload):
+        return
+
     is_error = reason in ERROR_REASONS or bool(payload.get("error"))
+    if is_waiting_for_background(payload, is_error):
+        return
+
     ws_name = format_workspace_name(payload)
 
     base_title = "Antigravity 异常停止" if is_error else "Antigravity 已完成"

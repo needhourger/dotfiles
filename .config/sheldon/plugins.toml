@@ -65,9 +65,6 @@ github = "arzzen/calc.plugin.zsh"
 [plugins.zsh-plugin-download]
 github = "aubreypwd/zsh-plugin-download"
 
-[plugins.safe-paste]
-github = "oz/safe-paste"
-
 [plugins.zsh-wakatime]
 github = "wbingli/zsh-wakatime"
 

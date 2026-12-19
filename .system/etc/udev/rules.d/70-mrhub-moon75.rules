@@ -1,0 +1,2 @@
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="36b0", ATTRS{idProduct}=="2018", ENV{.MRHUB_2018}="1"
+SUBSYSTEM=="hidraw", ENV{.MRHUB_2018}=="1", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"

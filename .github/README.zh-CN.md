@@ -17,7 +17,7 @@
 - **会话与守护进程：** 由 **UWSM**（`~/.config/uwsm/env` + `env-hyprland`）接管图形会话环境变量，再配合 `systemd --user` 拉起 `waybar`、`swaync`、`hypridle`、`hyprpaper`、`hyprpolkitagent`、`wluma`，以及自己写的一个 `elephant.service`。
 - **桌面全家桶拼装：**
   - **应用启动器：** `walker`（后端配 `elephant`）
-  - **状态栏：** `waybar`（搭配手写的 `platform-profile.sh` 切换电源模式）
+  - **状态栏：** `waybar`（搭配手写的 `platform-profile.sh` 显示电源模式）
   - **通知中心：** `swaync`
   - **自动亮度：** `wluma`
   - **剪贴板历史：** `wl-paste` + `cliphist`
@@ -154,3 +154,62 @@ gitc branch --set-upstream-to=origin/main main
   gitc commit -m "chore: sync dotfiles from new machine"
   gitc push
   ```
+
+### 3. 按需部署系统配置
+
+`~/.system/` 按根目录 `/` 的结构存放系统配置源文件。`gitc checkout` 只会把它们检出到家目录。按需审阅后，再将文件复制到系统目录，归属设为 root。目标位置已有自定义配置时，先备份。
+
+#### Linux 下使用 Moon75 键盘
+
+如果已退出桌面驱动，[MR HUB](https://mrhub.rdmctmzt.com/#/) 仍提示设备被占用，可能是 Chrome 没有权限打开配置接口。[Moon75 的 udev 规则](../.system/etc/udev/rules.d/70-mrhub-moon75.rules) 允许当前本地活动用户读写有线 Moon75（`36b0:2018`）的 USB 配置接口 `01`，其他接口权限保持原状。系统需支持 udev 和 `uaccess` 会话授权。
+
+使用这款键盘时，检出后执行下面的命令。以后仓库里的规则有更新，也需要重新部署。
+
+```bash
+rule=70-mrhub-moon75.rules
+sudo install -D -T -o root -g root -m 0644 \
+  "$HOME/.system/etc/udev/rules.d/$rule" "/etc/udev/rules.d/$rule" &&
+  sudo udevadm control --reload-rules
+```
+
+重新插拔键盘，再到 MR HUB 连接。Chrome 仍可能要求选择设备并授权。
+
+撤销时恢复备份，或在原先没有该文件的情况下只移除 `/etc/udev/rules.d/70-mrhub-moon75.rules`。随后执行 `sudo udevadm control --reload-rules` 并重新插拔键盘。
+
+#### SDDM 登录界面
+
+[SDDM 配置](../.system/etc/sddm.conf.d/theme.conf) 选用 Catppuccin Mocha Sky 主题并启用 HiDPI。Arch 上先安装 `catppuccin-sddm-theme-mocha`，其他环境先确认已安装 `catppuccin-mocha-sky` 主题。登录界面使用 1.5 倍缩放和 192 DPI，换屏后按需调整。
+
+```bash
+sudo install -D -T -o root -g root -m 0644 \
+  "$HOME/.system/etc/sddm.conf.d/theme.conf" /etc/sddm.conf.d/theme.conf
+```
+
+等下次 SDDM 启动时检查效果。直接重启 SDDM 会结束当前会话。撤销时恢复原配置，或仅移除这次新增的文件。
+
+#### 交换策略
+
+[sysctl 配置](../.system/etc/sysctl.d/99-swap.conf) 将 `vm.swappiness` 设为 `0`，内存紧张时系统仍可使用交换空间。根据本机内存和交换设备决定是否采用，使用 zram 时尤其需要评估。安装前先记录当前值。
+
+```bash
+sysctl vm.swappiness
+sudo install -D -T -o root -g root -m 0644 \
+  "$HOME/.system/etc/sysctl.d/99-swap.conf" /etc/sysctl.d/99-swap.conf
+```
+
+重启后再次检查数值。撤销时恢复原文件或移除新增文件，再重启。若需立即调整运行值，可执行 `sudo sysctl -w vm.swappiness=VALUE`，将 `VALUE` 换成目标值或先前记录的值。
+
+### 4. 本机私有配置与硬件适配
+
+VS Code 和 GTK 2 的实际配置保留在本机。其他机器若还在使用旧版本，**更新前先备份**，以免 Git 更新时移除曾经跟踪的文件。仅在目标文件不存在时，从 [VS Code 模板](../.config/Code/User/settings.example.jsonc) 和 [GTK 2 模板](../.gtkrc-2.0.example) 初始化。
+
+```bash
+mkdir -p "$HOME/.config/Code/User"
+cp -n "$HOME/.config/Code/User/settings.example.jsonc" "$HOME/.config/Code/User/settings.json"
+cp -n "$HOME/.gtkrc-2.0.example" "$HOME/.gtkrc-2.0"
+```
+
+- Remote SSH 主机信息只保留在 VS Code 本机设置中，快捷键继续跟踪。`nwg-look` 可能重新生成 GTK 2 文件，个人覆盖项放在 `~/.gtkrc-2.0.mine`。
+- [Hyprland](../.config/hypr/monitors.lua) 对未单独配置的外接屏使用首选模式。如果显示器支持这套 4K 120 Hz 参数，新建 `~/.config/hypr/monitors_local.lua`，写入 `return "desc:YOUR_EXACT_DESCRIPTION"`，将占位符换成 `hyprctl monitors` 输出的完整描述。序列号只保存在本机。
+- 换机时检查 Hyprland 工作区规则及 wluma 的输出名称，并核对 wluma 和 Waybar 的背光、温度传感器路径。
+- 后续手动将可公开的改动同步到模板。用 `gitc add` 逐个添加文件，并检查 `gitc diff --cached`。隐藏未跟踪文件后，按目录添加仍可能把私有配置带入暂存区。

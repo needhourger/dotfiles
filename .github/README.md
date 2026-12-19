@@ -17,7 +17,7 @@ Managed in-place with a Git bare repository (`~/.dotfiles.git`) and the `gitc` a
 - **Session & Daemons:** Managed by **UWSM** (`~/.config/uwsm/env` + `env-hyprland`) and `systemd --user`, which brings up `waybar`, `swaync`, `hypridle`, `hyprpaper`, `hyprpolkitagent`, `wluma`, and a custom `elephant.service`.
 - **Desktop Glue:**
   - **Launcher:** `walker` backed by `elephant`
-  - **Status Bar:** `waybar` (paired with a hand-rolled `platform-profile.sh` power profile switcher)
+  - **Status Bar:** `waybar` (paired with a hand-rolled `platform-profile.sh` power profile indicator)
   - **Notifications:** `swaync`
   - **Auto-brightness:** `wluma`
   - **Clipboard:** `wl-paste` + `cliphist`
@@ -154,3 +154,62 @@ gitc branch --set-upstream-to=origin/main main
   gitc commit -m "chore: sync dotfiles from new machine"
   gitc push
   ```
+
+### 3. Optional system configuration
+
+`~/.system/` mirrors paths under `/`. Checking out these dotfiles only restores the source copies in your home directory. Review each file before installing it as a root-owned copy. Keep a backup of any existing local override.
+
+#### Moon75 keyboard on Linux
+
+If [MR HUB](https://mrhub.rdmctmzt.com/#/) reports that the desktop driver is using the keyboard even when it is closed, Chrome may lack permission to open the configuration interface. The [Moon75 udev rule](../.system/etc/udev/rules.d/70-mrhub-moon75.rules) grants the active local user read/write access to USB interface `01` on wired Moon75 keyboards (`36b0:2018`). It leaves the other interfaces unchanged. This requires udev and a working `uaccess` setup.
+
+After checkout, install the rule if you use this keyboard. Repeat this step whenever the rule changes.
+
+```bash
+rule=70-mrhub-moon75.rules
+sudo install -D -T -o root -g root -m 0644 \
+  "$HOME/.system/etc/udev/rules.d/$rule" "/etc/udev/rules.d/$rule" &&
+  sudo udevadm control --reload-rules
+```
+
+Unplug the keyboard, plug it back in, then reconnect in MR HUB. Chrome may still ask you to select the device.
+
+To undo this, restore the previous file or remove only `/etc/udev/rules.d/70-mrhub-moon75.rules` if you added it. Run `sudo udevadm control --reload-rules` and reconnect the keyboard.
+
+#### SDDM greeter
+
+The [SDDM drop-in](../.system/etc/sddm.conf.d/theme.conf) selects Catppuccin Mocha Sky and enables HiDPI. Install `catppuccin-sddm-theme-mocha` on Arch first, or check that the `catppuccin-mocha-sky` theme is available. Adjust the greeter's 1.5 scale and 192 DPI to suit your display.
+
+```bash
+sudo install -D -T -o root -g root -m 0644 \
+  "$HOME/.system/etc/sddm.conf.d/theme.conf" /etc/sddm.conf.d/theme.conf
+```
+
+Check the greeter the next time SDDM starts. Restarting SDDM ends the current session. To undo, restore the previous drop-in or remove only the file you installed.
+
+#### Swap preference
+
+The [sysctl drop-in](../.system/etc/sysctl.d/99-swap.conf) sets `vm.swappiness = 0`. This still allows swapping under memory pressure. Check whether the setting suits your RAM and swap setup, especially if you use zram. Record the current value before installing.
+
+```bash
+sysctl vm.swappiness
+sudo install -D -T -o root -g root -m 0644 \
+  "$HOME/.system/etc/sysctl.d/99-swap.conf" /etc/sysctl.d/99-swap.conf
+```
+
+Check the value again after reboot. To undo, restore the original file or remove the new one and reboot. To change the running value without rebooting, use `sudo sysctl -w vm.swappiness=VALUE` with your chosen or previously recorded value.
+
+### 4. Local files and hardware settings
+
+The live VS Code settings and GTK 2 file stay on this machine. On another machine, back them up **before updating an older checkout**. Git can remove a previously tracked file during an update. Start with the [VS Code template](../.config/Code/User/settings.example.jsonc) and [GTK 2 template](../.gtkrc-2.0.example) only where the live files are missing.
+
+```bash
+mkdir -p "$HOME/.config/Code/User"
+cp -n "$HOME/.config/Code/User/settings.example.jsonc" "$HOME/.config/Code/User/settings.json"
+cp -n "$HOME/.gtkrc-2.0.example" "$HOME/.gtkrc-2.0"
+```
+
+- Keep Remote SSH hosts in the live VS Code settings. Keybindings remain tracked. `nwg-look` may regenerate the GTK 2 file. Use `~/.gtkrc-2.0.mine` for local overrides.
+- [Hyprland](../.config/hypr/monitors.lua) uses the preferred display mode for an unconfigured external monitor. To enable the 4K 120 Hz profile on a compatible display, create `~/.config/hypr/monitors_local.lua` containing `return "desc:YOUR_EXACT_DESCRIPTION"`. Replace the placeholder with the description from `hyprctl monitors`. Keep the serial number local.
+- Check output names in Hyprland workspace rules and wluma, and check the backlight and temperature paths in wluma and Waybar on new hardware.
+- Copy reviewed edits back to the templates by hand. Stage individual paths with `gitc add` and review `gitc diff --cached`. Hidden untracked files can still be staged by a directory-wide add.

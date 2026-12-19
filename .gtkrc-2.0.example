@@ -1,4 +1,4 @@
-# DO NOT EDIT! This file will be overwritten by nwg-look.
+# Copy to ~/.gtkrc-2.0 if missing. nwg-look may regenerate that file.
 # Any customization should be done in ~/.gtkrc-2.0.mine instead.
 
 include ".gtkrc-2.0.mine"
